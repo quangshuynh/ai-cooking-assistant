@@ -63,11 +63,16 @@ def find_recipes():
         if not request.is_json:
             return jsonify({'error': 'Request must be JSON'}), 400
 
-        data = request.get_json()
-        if not data or 'query' not in data:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({'error': 'JSON body must be an object'}), 400
+        if 'query' not in data:
             return jsonify({'error': 'Missing query parameter'}), 400
 
-        query = data.get('query', '')
+        query = data['query']
+        if not isinstance(query, str) or not query.strip():
+            return jsonify({'error': 'Query must be a non-empty string'}), 400
+        query = query.strip()
         print(f"Searching recipes for: {query}")
 
         # Search recipes using the initialized database
